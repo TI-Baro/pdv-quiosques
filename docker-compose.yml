@@ -1,0 +1,25 @@
+# Infra local de desenvolvimento.
+# Nesta fase sobe só o Postgres; a API roda via `npm run dev:api` no host
+# (iteração mais rápida). O serviço da API containerizado (com Dockerfile)
+# entra numa etapa posterior — ver status no CLAUDE.md.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pdv_db
+    environment:
+      POSTGRES_USER: pdv
+      POSTGRES_PASSWORD: pdv
+      POSTGRES_DB: pdv
+    # Porta do host em 5440 para não conflitar com outros Postgres da máquina.
+    ports:
+      - '5440:5432'
+    volumes:
+      - pdv_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pdv -d pdv']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pdv_pgdata:

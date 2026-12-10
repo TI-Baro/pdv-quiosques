@@ -1,0 +1,163 @@
+// Catálogo local (cópia do Ti9). Outras tabelas (venda, terminal, supervisor,
+// auditoria...) entram nas próximas etapas. Colunas em snake_case no banco.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Produto {
+  id             String   @id @default(cuid())
+  ti9Id          String   @unique @map("ti9_id")
+  nome           String
+  precoCentavos  Int      @map("preco_centavos")
+  codigoBarras   String   @unique @map("codigo_barras")
+  categoria      String
+  // Flags locais editáveis pelo supervisor; preservadas no re-sync.
+  restritoIdade  Boolean  @default(false) @map("restrito_idade")
+  exigeLiberacao Boolean  @default(false) @map("exige_liberacao")
+  ativo          Boolean  @default(true)
+  atualizadoEm   DateTime @updatedAt @map("atualizado_em")
+
+  @@index([ativo])
+  @@map("produto")
+}
+
+model Venda {
+  id                  String    @id @default(cuid())
+  // FK para `terminal` entra na Etapa 6/7; por ora é string livre.
+  terminalId          String    @map("terminal_id")
+  // Snapshot do cliente (vive no Ti9). Só o necessário para comprovar/exibir.
+  clienteRef          String    @map("cliente_ref")
+  clienteNomePrimeiro String    @map("cliente_nome_primeiro")
+  clienteCpfMascarado String    @map("cliente_cpf_mascarado")
+  comandaId           String    @map("comanda_id")
+  totalCentavos       Int       @map("total_centavos")
+  statusEnvio         String    @default("pendente") @map("status_envio") // pendente|enviando|enviado|erro|cancelada
+  idempotencyKey      String    @unique @map("idempotency_key")
+  hashComprovante     String?   @map("hash_comprovante") // assinatura vinculada: Etapa 5
+  comprovanteTi9      String?   @map("comprovante_ti9") // retorno do Ti9 no envio
+  tentativas          Int       @default(0)
+  proximaTentativaEm  DateTime? @map("proxima_tentativa_em")
+  erroMsg             String?   @map("erro_msg")
+  criadoEm            DateTime  @default(now()) @map("criado_em")
+  enviadoEm           DateTime? @map("enviado_em")
+
+  itens      VendaItem[]
+  assinatura Assinatura?
+
+  @@index([statusEnvio])
+  @@map("venda")
+}
+
+model VendaItem {
+  id                    String  @id @default(cuid())
+  vendaId               String  @map("venda_id")
+  venda                 Venda   @relation(fields: [vendaId], references: [id], onDelete: Cascade)
+  produtoId             String  @map("produto_id")
+  produtoTi9Id          String  @map("produto_ti9_id") // snapshot: necessário no envio ao Ti9
+  nomeSnapshot          String  @map("nome_snapshot")
+  precoCentavosSnapshot Int     @map("preco_centavos_snapshot")
+  quantidade            Int
+  restritoIdadeSnapshot Boolean @map("restrito_idade_snapshot")
+
+  @@map("venda_item")
+}
+
+model Terminal {
+  id         String    @id @default(cuid())
+  nome       String
+  local      String
+  ativo      Boolean   @default(true)
+  tokenHash  String    @unique @map("token_hash") // sha256 do token do dispositivo
+  criadoEm   DateTime  @default(now()) @map("criado_em")
+  revogadoEm DateTime? @map("revogado_em")
+
+  @@map("terminal")
+}
+
+model Supervisor {
+  id           String   @id @default(cuid())
+  authentikSub String?  @unique @map("authentik_sub") // sub do OIDC (quando houver)
+  nome         String
+  pinHash      String?  @map("pin_hash") // scrypt; usado para liberar no totem
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now()) @map("criado_em")
+
+  @@map("supervisor")
+}
+
+model Assinatura {
+  id       String   @id @default(cuid())
+  vendaId  String   @unique @map("venda_id")
+  venda    Venda    @relation(fields: [vendaId], references: [id], onDelete: Cascade)
+  imagem   Bytes
+  formato  String   @default("image/png")
+  criadoEm DateTime @default(now()) @map("criado_em")
+
+  @@map("assinatura")
+}
+
+model Auditoria {
+  id           String   @id @default(cuid())
+  tipo         String
+  terminalId   String?  @map("terminal_id")
+  vendaId      String?  @map("venda_id")
+  clienteRef   String?  @map("cliente_ref")
+  supervisorId String?  @map("supervisor_id")
+  payload      Json?
+  criadoEm     DateTime @default(now()) @map("criado_em")
+
+  @@index([tipo, criadoEm])
+  @@map("auditoria")
+}
+
+model Configuracao {
+  id               String   @id @default("global")
+  valorMaxCentavos Int      @default(200000) @map("valor_max_centavos")
+  qtdMaxItem       Int      @default(20) @map("qtd_max_item")
+  maioridade       Int      @default(18)
+  atualizadoEm     DateTime @updatedAt @map("atualizado_em")
+
+  @@map("configuracao")
+}
+
+model ChamadoAtendente {
+  id          String    @id @default(cuid())
+  terminalId  String    @map("terminal_id")
+  status      String    @default("aberto") // aberto | atendido
+  motivo      String?
+  criadoEm    DateTime  @default(now()) @map("criado_em")
+  atendidoEm  DateTime? @map("atendido_em")
+  atendidoPor String?   @map("atendido_por")
+
+  @@index([status])
+  @@map("chamado_atendente")
+}
+
+model TentativaVerificacao {
+  id         String   @id @default(cuid())
+  cpfHash    String   @map("cpf_hash") // sha256 do CPF — nunca o CPF em claro (LGPD)
+  terminalId String   @map("terminal_id")
+  sucesso    Boolean
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  @@index([cpfHash, criadoEm])
+  @@map("tentativa_verificacao")
+}
+
+model SincronizacaoCatalogo {
+  id          String    @id @default(cuid())
+  iniciadaEm  DateTime  @default(now()) @map("iniciada_em")
+  concluidaEm DateTime? @map("concluida_em")
+  status      String // executando | ok | erro
+  origem      String // manual | agendada
+  qtdItens    Int       @default(0) @map("qtd_itens")
+  erro        String?
+
+  @@map("sincronizacao_catalogo")
+}

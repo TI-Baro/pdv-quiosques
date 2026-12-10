@@ -1,0 +1,72 @@
+/* Quinta da Baroneza — Color tokens
+   Sourced verbatim from the app's theme.ts (Colors.light + accent palette).
+   Base palette first, then semantic aliases. */
+
+:root {
+  /* ---- Brand green (Verde QB) — the signature color ---- */
+  --green-600: #003713; /* deepest — pressed / dark surfaces */
+  --green-500: #004518; /* PRIMARY brand green */
+  --green-400: #336A46; /* lighter green — secondary accents */
+  --green-100: #CCDAD1; /* pale green — subtle fills / borders */
+  --green-900-grad: #00290E; /* used only inside protection gradients */
+
+  /* ---- Warm neutrals (Neutro QB) — cream → charcoal ---- */
+  --neutral-100: #FCFBF9; /* lightest surface */
+  --neutral-200: #F9F6F3; /* app background */
+  --neutral-300: #F6F2EC; /* raised surface */
+  --neutral-400: #F3EDE6; /* card / chip fill */
+  --neutral-500: #F0E9E0; /* stronger fill, dividers on light */
+  --neutral-600: #C0BAB3; /* borders, disabled, empty OTP */
+  --neutral-700: #908C86; /* muted text / placeholder */
+  --neutral-800: #605D5A; /* secondary text (gray) */
+  --neutral-900: #302F2D; /* primary text (near-black) */
+  --white: #FFFFFF;
+
+  /* ---- Earth tones ---- */
+  --brown-500: #6B5344; /* warm brown — wood / earth accents */
+  --wine-500: #732200; /* vinho — deep terracotta red */
+  --wine-300: #AB7A66; /* muted clay */
+
+  /* ---- Accent palette (used sparingly, for categories/tags) ---- */
+  --yellow-500: #FFBD24; /* amarelo */
+  --yellow-600: #CC971D;
+  --yellow-700: #997116;
+  --orange-500: #B84700; /* laranja */
+  --pink-500: #E6A6B6; /* rosa */
+  --purple-500: #8069A0; /* roxo */
+  --blue-500: #14284D; /* azul — deep navy */
+
+  /* ---- Status ---- */
+  --success-500: #458C64;
+  --alert-500: #EA821B;
+  --alert-100: #FBE6D1; /* alert tint background */
+  --error-500: #FF383C;
+  --error-700: #992224;
+
+  /* ---- Semantic aliases ---- */
+  --text-primary: var(--neutral-900);
+  --text-secondary: var(--neutral-800);
+  --text-muted: var(--neutral-700);
+  --text-on-dark: var(--neutral-100);
+  --text-inverse: var(--white);
+  --text-brand: var(--green-500);
+  --text-link: var(--green-500);
+
+  --surface-page: var(--neutral-200);
+  --surface-card: var(--white);
+  --surface-raised: var(--neutral-300);
+  --surface-sunken: var(--neutral-400);
+  --surface-brand: var(--green-500);
+  --surface-brand-dark: var(--green-600);
+
+  --border-subtle: var(--neutral-500);
+  --border-default: var(--neutral-600);
+  --border-strong: var(--neutral-700);
+  --border-brand: var(--green-500);
+
+  --focus-ring: var(--green-400);
+
+  /* ---- Signature protection gradient (image overlays) ---- */
+  --gradient-green: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #00290E 76.22%); /* @kind color */
+  --gradient-scrim: linear-gradient(180deg, rgba(48, 47, 45, 0) 0%, rgba(48, 47, 45, 0.85) 100%); /* @kind color */
+}

@@ -1,0 +1,32 @@
+/* Quinta da Baroneza — webfont declarations
+   Mansory  → display / titles (bold, often uppercase)
+   Apparat  → body / UI text */
+
+@font-face {
+  font-family: "Mansory";
+  src: url("../assets/fonts/mansory-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mansory";
+  src: url("../assets/fonts/mansory-bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Apparat";
+  src: url("../assets/fonts/apparat-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Apparat";
+  src: url("../assets/fonts/apparat-bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

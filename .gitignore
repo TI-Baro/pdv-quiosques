@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.vite/
+*.log
+.env
+.env.local
+.DS_Store
+
+# Artefato de handoff já extraído para apps/web/src/ds
+*.zip
